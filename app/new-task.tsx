@@ -6,7 +6,6 @@ import {
   TextInput,
   Pressable,
   StyleSheet,
-  Alert,
   Keyboard,
 } from 'react-native';
 import { router } from 'expo-router';
@@ -14,16 +13,18 @@ import { useTasks } from '../tasks-context';
 
 export default function NewTaskScreen() {
   const [title, setTitle] = useState('');
+  const [error, setError] = useState('');
   const { addTask } = useTasks();
 
   const handleAddTask = () => {
     const trimmedTitle = title.trim();
 
     if (!trimmedTitle) {
-      Alert.alert('Empty title', 'Please enter a task title.');
+      setError('Please enter a task title.');
       return;
     }
 
+    setError('');
     addTask(trimmedTitle);
     Keyboard.dismiss();
     router.back();
@@ -39,15 +40,20 @@ export default function NewTaskScreen() {
       <Text style={styles.label}>Task title</Text>
 
       <TextInput
-        style={styles.input}
+        style={[styles.input, error ? styles.inputError : null]}
         placeholder="Enter task title..."
         placeholderTextColor="#9CA3AF"
         value={title}
-        onChangeText={setTitle}
+        onChangeText={(text) => {
+          setTitle(text);
+          setError('');
+        }}
         maxLength={80}
         returnKeyType="done"
         onSubmitEditing={handleAddTask}
       />
+
+      {error ? <Text style={styles.errorText}>{error}</Text> : null}
 
       <Text style={styles.counter}>{title.length}/80</Text>
 
@@ -103,6 +109,14 @@ const styles = StyleSheet.create({
     padding: 16,
     fontSize: 16,
     color: '#1F2937',
+  },
+  inputError: {
+    borderColor: '#EF4444',
+  },
+  errorText: {
+    color: '#EF4444',
+    fontSize: 14,
+    marginTop: 8,
   },
   counter: {
     textAlign: 'right',
