@@ -1,8 +1,10 @@
+
 {
   "expo": {
     "name": "iwamad-sis3-tasks",
     "slug": "iwamad-sis3-tasks",
     "version": "1.0.0",
+    "scheme": "iwamadsis3tasks",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -19,7 +21,14 @@
       "predictiveBackGestureEnabled": false
     },
     "web": {
-      "favicon": "./assets/favicon.png"
+      "favicon": "./assets/favicon.png",
+      "output": "static"
+    },
+    "plugins": [
+      "expo-router"
+    ],
+    "experiments": {
+      "baseUrl": "/iwamad-sis3-tasks"
     }
   }
 }
