@@ -9,7 +9,7 @@ import {
   PanResponder,
 } from 'react-native';
 import { useRef } from 'react';
-import { Link } from 'expo-router';
+import { router } from 'expo-router';
 import { useTasks, Task } from '../tasks-context';
 
 type TaskRowProps = {
@@ -89,7 +89,10 @@ function TaskRow({ task, onToggle, onDelete }: TaskRowProps) {
         {...panResponder.panHandlers}
       >
         <Pressable
-          style={styles.taskInfo}
+          style={({ pressed }) => [
+            styles.taskInfo,
+            pressed && styles.itemPressed,
+          ]}
           onPress={() => {
             if (!isSwiping.current) {
               onToggle(task.id);
@@ -110,9 +113,15 @@ function TaskRow({ task, onToggle, onDelete }: TaskRowProps) {
           </Text>
         </Pressable>
 
-        <Link href={`/tasks/${task.id}`} style={styles.detailsLink}>
-          Details
-        </Link>
+        <Pressable
+          style={({ pressed }) => [
+            styles.detailsLink,
+            pressed && styles.itemPressed,
+          ]}
+          onPress={() => router.push(`/tasks/${task.id}`)}
+        >
+          <Text style={styles.detailsText}>Details</Text>
+        </Pressable>
       </Animated.View>
     </View>
   );
@@ -155,11 +164,15 @@ export default function HomeScreen() {
         }
       />
 
-      <Link href="/new-task" asChild>
-        <Pressable style={styles.addButton}>
-          <Text style={styles.addButtonText}>+ Add New Task</Text>
-        </Pressable>
-      </Link>
+      <Pressable
+        style={({ pressed }) => [
+          styles.addButton,
+          pressed && styles.buttonPressed,
+        ]}
+        onPress={() => router.push('/new-task')}
+      >
+        <Text style={styles.addButtonText}>+ Add New Task</Text>
+      </Pressable>
     </View>
   );
 }
@@ -210,16 +223,21 @@ const styles = StyleSheet.create({
   taskCard: {
     backgroundColor: '#FFFFFF',
     borderRadius: 14,
-    padding: 16,
+    padding: 12,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    minHeight: 60,
   },
   taskInfo: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
+    minHeight: 44,
+  },
+  itemPressed: {
+    opacity: 0.65,
   },
   checkbox: {
     fontSize: 22,
@@ -235,16 +253,27 @@ const styles = StyleSheet.create({
     color: '#9CA3AF',
   },
   detailsLink: {
+    minHeight: 44,
+    minWidth: 60,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: 8,
+  },
+  detailsText: {
     color: '#6366F1',
     fontWeight: '600',
-    padding: 8,
   },
   addButton: {
     backgroundColor: '#6366F1',
     padding: 16,
     borderRadius: 14,
     alignItems: 'center',
+    justifyContent: 'center',
+    minHeight: 44,
     marginBottom: 10,
+  },
+  buttonPressed: {
+    opacity: 0.75,
   },
   addButtonText: {
     color: '#FFFFFF',

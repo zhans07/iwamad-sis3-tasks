@@ -1,6 +1,13 @@
 
-import { View, Text, StyleSheet, Pressable, Alert, Platform } from 'react-native';
-import { useLocalSearchParams, router } from 'expo-router';
+import {
+  View,
+  Text,
+  StyleSheet,
+  Pressable,
+  Alert,
+  Platform,
+} from 'react-native';
+import { Stack, useLocalSearchParams, router } from 'expo-router';
 import { useTasks } from '../../tasks-context';
 
 export function generateStaticParams() {
@@ -11,7 +18,8 @@ export default function TaskDetailsScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { tasks, deleteTask } = useTasks();
 
-  const task = tasks.find((item) => item.id === id);
+  const taskId = Number(id);
+  const task = tasks.find((item) => Number(item.id) === taskId);
 
   const handleDelete = () => {
     if (Platform.OS === 'web') {
@@ -43,11 +51,20 @@ export default function TaskDetailsScreen() {
     );
   };
 
-  if (!task) {
+  if (!task || !Number.isFinite(taskId)) {
     return (
       <View style={styles.container}>
+        <Stack.Screen options={{ title: 'Task Not Found' }} />
+
         <Text style={styles.heading}>Task not found</Text>
-        <Pressable style={styles.backButton} onPress={() => router.replace('/')}>
+
+        <Pressable
+          style={({ pressed }) => [
+            styles.backButton,
+            pressed && styles.buttonPressed,
+          ]}
+          onPress={() => router.replace('/')}
+        >
           <Text style={styles.backText}>Go Back</Text>
         </Pressable>
       </View>
@@ -56,6 +73,8 @@ export default function TaskDetailsScreen() {
 
   return (
     <View style={styles.container}>
+      <Stack.Screen options={{ title: task.title }} />
+
       <Text style={styles.label}>TASK DETAILS</Text>
 
       <View style={styles.card}>
@@ -63,6 +82,7 @@ export default function TaskDetailsScreen() {
 
         <View style={styles.statusContainer}>
           <Text style={styles.statusLabel}>Status:</Text>
+
           <Text
             style={[
               styles.status,
@@ -84,7 +104,13 @@ export default function TaskDetailsScreen() {
         <Text style={styles.buttonText}>Delete Task</Text>
       </Pressable>
 
-      <Pressable style={styles.backButton} onPress={() => router.back()}>
+      <Pressable
+        style={({ pressed }) => [
+          styles.backButton,
+          pressed && styles.buttonPressed,
+        ]}
+        onPress={() => router.replace('/')}
+      >
         <Text style={styles.backText}>Back to Tasks</Text>
       </Pressable>
     </View>
@@ -146,6 +172,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     alignItems: 'center',
     marginTop: 28,
+    minHeight: 44,
   },
   buttonPressed: {
     opacity: 0.75,
@@ -154,6 +181,7 @@ const styles = StyleSheet.create({
     padding: 16,
     alignItems: 'center',
     marginTop: 8,
+    minHeight: 44,
   },
   buttonText: {
     color: '#FFFFFF',
