@@ -27,7 +27,7 @@ export default function NewTaskScreen() {
     setError('');
     addTask(trimmedTitle);
     Keyboard.dismiss();
-    router.back();
+    router.replace('/');
   };
 
   return (
@@ -69,7 +69,7 @@ export default function NewTaskScreen() {
 
       <Pressable
         style={styles.cancelButton}
-        onPress={() => router.back()}
+        onPress={() => router.replace('/')}
       >
         <Text style={styles.cancelText}>Cancel</Text>
       </Pressable>
