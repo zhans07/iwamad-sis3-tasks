@@ -3,6 +3,10 @@ import { View, Text, StyleSheet, Pressable, Alert, Platform } from 'react-native
 import { useLocalSearchParams, router } from 'expo-router';
 import { useTasks } from '../../tasks-context';
 
+export function generateStaticParams() {
+  return [{ id: '1' }];
+}
+
 export default function TaskDetailsScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { tasks, deleteTask } = useTasks();
